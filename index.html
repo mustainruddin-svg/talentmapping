@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Talent Mapping Assessment — Ar-Rahmah</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  /* ── Ar-Rahmah Brand Palette ──
+     Primary  : Sky Blue   #0094C8 / #00A8E8
+     Dominant : White      #FFFFFF / #F4FAFD
+     Accent   : Gold       #C9A84C / #E8C96A              */
+  --sky:    #00A8E8;
+  --sky-dk: #0076A8;
+  --sky-lt: #E0F5FD;
+  --sky-mid:#B3E4F7;
+  --gold:   #C9A84C;
+  --gold-lt:#E8C96A;
+  --gold-dk:#9A7330;
+  --white:  #FFFFFF;
+  --off:    #F4FAFD;       /* putih kebiruan — background utama */
+  --card:   #FFFFFF;
+  --ink:    #0D2A38;       /* navy gelap — bukan hitam murni */
+  --ink-70: rgba(13,42,56,.70);
+  --ink-40: rgba(13,42,56,.40);
+  --ink-15: rgba(13,42,56,.12);
+  --ink-07: rgba(13,42,56,.06);
+  --border-sky:  rgba(0,168,232,.20);
+  --border-gold: rgba(201,168,76,.25);
+  --r:16px;
+  --shadow:    0 4px 24px rgba(0,120,180,.08);
+  --shadow-md: 0 8px 40px rgba(0,120,180,.12);
+  --shadow-lg: 0 20px 60px rgba(0,120,180,.16);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--off);color:var(--ink);min-height:100vh;overflow-x:hidden;}
+
+/* subtle wave background */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 80% 50% at 110% -10%, rgba(0,168,232,.07) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at -10% 110%, rgba(0,168,232,.05) 0%, transparent 55%);
+}
+
+/* ── HEADER ── */
+header{
+  background:linear-gradient(135deg, var(--sky-dk) 0%, #005A82 100%);
+  padding:20px 36px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;
+  border-bottom:3px solid var(--gold);
+  box-shadow:0 2px 16px rgba(0,100,160,.25);
+}
+.logo-area{display:flex;align-items:center;gap:12px;}
+.logo-icon{
+  width:40px;height:40px;
+  background:linear-gradient(135deg,var(--gold),var(--gold-dk));
+  border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;
+  box-shadow:0 3px 10px rgba(201,168,76,.4);
+}
+.logo-text h1{font-family:'Playfair Display',serif;font-size:17px;color:#fff;font-weight:700;line-height:1.2;}
+.logo-text span{font-size:10px;color:rgba(255,255,255,.7);letter-spacing:2px;text-transform:uppercase;}
+.conn-pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:5px 13px;display:flex;align-items:center;gap:7px;}
+.conn-dot{width:7px;height:7px;border-radius:50%;}
+.conn-dot.ok{background:#4CD97B;box-shadow:0 0 6px #4CD97B;}
+.conn-dot.no{background:#FF6B6B;}
+.conn-label{font-size:10px;color:rgba(255,255,255,.75);letter-spacing:.5px;}
+
+/* ── APP ── */
+.app{max-width:820px;margin:0 auto;padding:44px 20px 80px;position:relative;z-index:1;}
+.screen{display:none;}
+.screen.active{display:block;animation:fadeUp .4s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── WELCOME ── */
+.welcome-hero{text-align:center;padding:52px 0 36px;}
+.eyebrow{
+  font-size:10px;letter-spacing:3px;text-transform:uppercase;
+  color:var(--sky);font-weight:600;margin-bottom:12px;
+}
+.welcome-hero h2{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(30px,6vw,50px);font-weight:900;line-height:1.12;margin-bottom:14px;
+  color:var(--ink);
+}
+.welcome-hero h2 em{color:var(--sky);font-style:normal;}
+.welcome-hero p{font-size:16px;color:var(--ink-70);max-width:500px;margin:0 auto 32px;line-height:1.7;}
+.feature-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-bottom:40px;}
+.fpill{
+  background:var(--white);
+  border:1.5px solid var(--border-sky);
+  border-radius:28px;padding:8px 16px;font-size:12px;font-weight:500;
+  display:flex;align-items:center;gap:7px;
+  box-shadow:0 2px 8px rgba(0,168,232,.06);
+  color:var(--ink-70);
+}
+.fpill-dot{width:8px;height:8px;border-radius:3px;}
+
+/* ── FORM CARD ── */
+.form-card{
+  background:var(--card);
+  border:1px solid var(--border-sky);
+  border-radius:var(--r);padding:32px 36px;
+  box-shadow:var(--shadow);margin-bottom:20px;
+}
+.form-card-title{font-family:'Playfair Display',serif;font-size:19px;font-weight:700;margin-bottom:22px;color:var(--ink);}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+@media(max-width:560px){.form-grid{grid-template-columns:1fr;}}
+.fg-full{grid-column:1/-1;}
+.fg{display:flex;flex-direction:column;gap:7px;}
+.fg label{font-size:12px;font-weight:500;color:var(--ink-70);letter-spacing:.4px;}
+.fg input,.fg select{
+  background:var(--off);border:1.5px solid var(--ink-15);border-radius:10px;
+  padding:11px 14px;font-family:inherit;font-size:14px;color:var(--ink);
+  outline:none;transition:border-color .2s,box-shadow .2s;
+}
+.fg input:focus,.fg select:focus{border-color:var(--sky);box-shadow:0 0 0 3px rgba(0,168,232,.12);}
+
+/* ── PROGRESS ── */
+.prog-wrap{margin-bottom:30px;}
+.prog-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.prog-section{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--ink);}
+.prog-count{font-size:12px;color:var(--ink-40);}
+.prog-track{height:6px;background:var(--sky-lt);border-radius:3px;overflow:hidden;}
+.prog-fill{
+  height:100%;
+  background:linear-gradient(90deg, var(--sky), var(--gold));
+  border-radius:3px;transition:width .5s cubic-bezier(.4,0,.2,1);
+}
+
+/* ── SECTION HEADER ── */
+.sect-hd{
+  background:linear-gradient(135deg, var(--sky-dk) 0%, #004E73 100%);
+  border-radius:var(--r) var(--r) 0 0;
+  padding:24px 32px;
+  border:1px solid rgba(0,168,232,.3);border-bottom:none;
+}
+.sect-tag{font-size:9px;letter-spacing:2.5px;color:var(--gold-lt);text-transform:uppercase;font-weight:600;margin-bottom:6px;}
+.sect-hd h3{font-family:'Playfair Display',serif;font-size:20px;color:#fff;font-weight:700;}
+.sect-hd p{font-size:13px;color:rgba(255,255,255,.55);margin-top:5px;line-height:1.6;}
+
+/* ── QUESTIONS ── */
+.q-wrap{
+  background:var(--card);
+  border:1px solid var(--border-sky);
+  border-radius:0 0 var(--r) var(--r);border-top:none;
+  padding:28px 32px;box-shadow:var(--shadow);margin-bottom:20px;
+}
+.q-item{margin-bottom:32px;}
+.q-item:last-child{margin-bottom:0;}
+.q-num{font-size:10px;color:var(--sky);font-weight:700;letter-spacing:1px;margin-bottom:6px;}
+.q-text{
+  font-size:15px;font-weight:500;color:var(--ink);
+  margin-bottom:16px;line-height:1.6;
+  padding-left:14px;border-left:3px solid var(--sky);
+}
+.q-reverse-badge{
+  display:inline-block;font-size:9px;
+  background:rgba(255,107,107,.1);color:#C0392B;
+  border:1px solid rgba(255,107,107,.25);
+  border-radius:4px;padding:2px 7px;margin-left:8px;letter-spacing:.5px;vertical-align:middle;
+}
+
+/* ── LIKERT ── */
+.likert{display:flex;flex-direction:column;gap:8px;}
+.likert-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--ink-40);}
+.likert-opts{display:flex;gap:6px;}
+.lo{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;}
+.lo input{display:none;}
+.lo label{
+  width:100%;padding:10px 4px;background:var(--off);
+  border:1.5px solid var(--ink-15);border-radius:9px;
+  text-align:center;font-size:13px;font-weight:600;cursor:pointer;
+  transition:all .2s;color:var(--ink-40);
+}
+.lo input:checked+label{
+  background:var(--sky);border-color:var(--sky);color:#fff;
+  transform:translateY(-2px);box-shadow:0 4px 14px rgba(0,168,232,.35);
+}
+.lo label:hover{border-color:var(--sky);color:var(--sky);}
+
+/* ── BUTTONS ── */
+.btn-primary{
+  background:linear-gradient(135deg, var(--sky), var(--sky-dk));
+  color:#fff;border:none;border-radius:12px;
+  padding:14px 32px;font-family:inherit;font-size:14px;font-weight:600;
+  cursor:pointer;transition:all .25s;
+  box-shadow:0 4px 18px rgba(0,168,232,.35);
+  display:inline-flex;align-items:center;gap:9px;
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,168,232,.5);}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+.btn-gold{
+  background:linear-gradient(135deg, var(--gold), var(--gold-dk));
+  color:#fff;border:none;border-radius:12px;
+  padding:14px 32px;font-family:inherit;font-size:14px;font-weight:600;
+  cursor:pointer;transition:all .25s;
+  box-shadow:0 4px 18px rgba(201,168,76,.35);
+  display:inline-flex;align-items:center;gap:9px;
+}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(201,168,76,.5);}
+.btn-secondary{
+  background:transparent;color:var(--ink-70);
+  border:1.5px solid var(--ink-15);border-radius:12px;
+  padding:12px 24px;font-family:inherit;font-size:13px;font-weight:500;
+  cursor:pointer;transition:all .2s;
+  display:inline-flex;align-items:center;gap:7px;
+}
+.btn-secondary:hover{border-color:var(--sky);color:var(--sky);}
+.btn-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:24px;}
+
+/* ── ALERT ── */
+.alert{
+  background:rgba(0,168,232,.07);border:1.5px solid rgba(0,168,232,.3);
+  border-radius:10px;padding:11px 16px;font-size:13px;color:var(--sky-dk);
+  margin-bottom:18px;display:none;
+}
+.alert.show{display:block;}
+
+/* ── ANALYZING ── */
+.analyzing-screen{text-align:center;padding:72px 20px;}
+.spinner{
+  width:56px;height:56px;border:4px solid var(--sky-lt);
+  border-top-color:var(--sky);border-radius:50%;
+  animation:spin .8s linear infinite;margin:0 auto 22px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.analyzing-screen h3{font-family:'Playfair Display',serif;font-size:22px;margin-bottom:8px;color:var(--ink);}
+.analyzing-screen p{font-size:14px;color:var(--ink-40);}
+.analyzing-steps{max-width:320px;margin:24px auto 0;display:flex;flex-direction:column;gap:10px;}
+.a-step{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink-40);opacity:.35;transition:opacity .4s;}
+.a-step.active{opacity:1;color:var(--ink);}
+.a-step-dot{width:8px;height:8px;border-radius:50%;background:var(--ink-15);flex-shrink:0;}
+.a-step.active .a-step-dot{background:var(--sky);}
+
+/* ── RESULT HERO ── */
+.result-hero{text-align:center;padding:36px 0 28px;}
+.result-hero h2{font-family:'Playfair Display',serif;font-size:34px;font-weight:900;margin-bottom:6px;color:var(--ink);}
+.result-hero .teacher-name{font-size:18px;color:var(--sky);font-weight:600;}
+
+/* ── ARCHETYPE BANNER ── */
+.archetype-banner{
+  background:linear-gradient(135deg, var(--sky-dk) 0%, #003A55 100%);
+  border:2px solid var(--gold);
+  border-radius:var(--r);padding:28px 36px;margin-bottom:20px;
+  display:flex;align-items:flex-start;gap:22px;flex-wrap:wrap;
+  box-shadow:var(--shadow-lg);
+}
+.arch-icon{
+  width:72px;height:72px;
+  background:linear-gradient(135deg,var(--gold),var(--gold-dk));
+  border-radius:18px;display:flex;align-items:center;justify-content:center;
+  font-size:34px;flex-shrink:0;box-shadow:0 6px 24px rgba(201,168,76,.45);
+}
+.arch-info{flex:1;min-width:200px;}
+.arch-label{font-size:9px;letter-spacing:2.5px;color:var(--gold-lt);text-transform:uppercase;font-weight:600;margin-bottom:7px;}
+.arch-name{font-family:'Playfair Display',serif;font-size:26px;color:#fff;font-weight:900;margin-bottom:6px;}
+.arch-desc{font-size:13px;color:rgba(255,255,255,.6);line-height:1.6;}
+.arch-badges{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.arch-badge{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:4px 10px;font-size:11px;color:rgba(255,255,255,.7);}
+.arch-badge.reliability-high{background:rgba(76,217,123,.15);border-color:rgba(76,217,123,.3);color:#4CD97B;}
+.arch-badge.reliability-mid{background:rgba(241,196,15,.15);border-color:rgba(241,196,15,.3);color:#F1C40F;}
+.arch-badge.reliability-low{background:rgba(255,107,107,.15);border-color:rgba(255,107,107,.3);color:#FF6B6B;}
+.bias-warning{background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.25);border-radius:8px;padding:10px 14px;font-size:12px;color:#FF6B6B;margin-top:10px;display:flex;align-items:flex-start;gap:8px;}
+
+/* ── TALENT STACK ── */
+.stack-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:20px;}
+@media(max-width:560px){.stack-grid{grid-template-columns:1fr;}}
+.stack-card{
+  background:var(--card);
+  border:1px solid var(--border-sky);
+  border-radius:14px;padding:20px;box-shadow:var(--shadow);
+  position:relative;overflow:hidden;
+}
+.stack-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.stack-rank{font-size:9px;letter-spacing:2px;color:var(--ink-40);text-transform:uppercase;margin-bottom:10px;}
+.stack-icon{font-size:24px;margin-bottom:8px;}
+.stack-trait{font-size:13px;font-weight:600;margin-bottom:6px;color:var(--ink);}
+.stack-score-row{display:flex;align-items:center;gap:8px;}
+.stack-bar{flex:1;height:6px;background:var(--sky-lt);border-radius:3px;overflow:hidden;}
+.stack-bar-fill{height:100%;border-radius:3px;transition:width 1s cubic-bezier(.4,0,.2,1);}
+.stack-pct{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;}
+.stack-interp{font-size:11px;margin-top:6px;font-weight:500;}
+
+/* ── ALL TRAITS ── */
+.traits-card{background:var(--card);border:1px solid var(--border-sky);border-radius:var(--r);padding:26px 32px;box-shadow:var(--shadow);margin-bottom:20px;}
+.traits-card h4{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;margin-bottom:18px;color:var(--ink);}
+.trait-row{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.trait-row:last-child{margin-bottom:0;}
+.tr-icon{font-size:18px;width:28px;text-align:center;flex-shrink:0;}
+.tr-label{font-size:13px;font-weight:500;width:180px;flex-shrink:0;color:var(--ink-70);}
+.tr-bar-track{flex:1;height:8px;background:var(--sky-lt);border-radius:4px;overflow:hidden;}
+.tr-bar-fill{height:100%;border-radius:4px;transition:width 1.2s cubic-bezier(.4,0,.2,1);}
+.tr-score{font-size:13px;font-weight:600;width:36px;text-align:right;flex-shrink:0;}
+.tr-interp{font-size:10px;width:80px;flex-shrink:0;text-align:right;font-weight:500;}
+
+/* ── RADAR ── */
+.radar-card{background:var(--card);border:1px solid var(--border-sky);border-radius:var(--r);padding:24px;box-shadow:var(--shadow);margin-bottom:20px;display:flex;flex-direction:column;align-items:center;}
+.radar-card h4{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;margin-bottom:18px;align-self:flex-start;color:var(--ink);}
+canvas#radarChart{max-width:340px;width:100%;}
+
+/* ── PSYCHOMETRIC ── */
+.psycho-card{background:var(--card);border:1px solid var(--border-sky);border-radius:var(--r);padding:24px 28px;box-shadow:var(--shadow);margin-bottom:20px;}
+.psycho-card h4{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;margin-bottom:14px;color:var(--ink);}
+.psycho-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:500px){.psycho-grid{grid-template-columns:1fr;}}
+.psycho-item{background:var(--off);border:1px solid var(--border-sky);border-radius:10px;padding:14px 16px;}
+.psycho-item .pi-label{font-size:10px;letter-spacing:1px;color:var(--ink-40);text-transform:uppercase;margin-bottom:6px;}
+.psycho-item .pi-val{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--ink);}
+.psycho-item .pi-sub{font-size:11px;color:var(--ink-40);margin-top:3px;}
+
+/* ── SUBMIT CARD ── */
+.submit-card{border-radius:var(--r);padding:20px 24px;margin-bottom:20px;display:flex;align-items:flex-start;gap:14px;border:1.5px solid;}
+.submit-card.idle{background:rgba(0,168,232,.06);border-color:rgba(0,168,232,.25);}
+.submit-card.sending{background:rgba(201,168,76,.06);border-color:rgba(201,168,76,.3);}
+.submit-card.ok{background:rgba(76,217,123,.06);border-color:rgba(76,217,123,.3);}
+.submit-card.err{background:rgba(255,107,107,.06);border-color:rgba(255,107,107,.3);}
+.sc-icon{font-size:24px;flex-shrink:0;margin-top:2px;}
+.sc-body h4{font-size:14px;font-weight:600;margin-bottom:4px;color:var(--ink);}
+.sc-body p{font-size:12px;color:var(--ink-40);line-height:1.6;}
+
+/* ── ACTION ROW ── */
+.action-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--sky-dk);color:#fff;padding:11px 16px;border-radius:10px;font-size:13px;font-weight:500;box-shadow:0 8px 28px rgba(0,80,120,.25);z-index:999;transform:translateY(60px);opacity:0;transition:all .3s cubic-bezier(.34,1.56,.64,1);max-width:300px;}
+.toast.show{transform:translateY(0);opacity:1;}
+
+@media print{header,.action-row,.submit-card{display:none;}.app{padding:0;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <div class="logo-icon">🕌</div>
+    <div class="logo-text">
+      <h1>Ar-Rahmah Sulawesi</h1>
+      <span>Talent Mapping System v3</span>
+    </div>
+  </div>
+  <div class="conn-pill">
+    <span class="conn-dot" id="conn-dot"></span>
+    <span class="conn-label" id="conn-label">Memuat...</span>
+  </div>
+</header>
+
+<div class="app">
+
+  <!-- ══ SCREEN: WELCOME ══ -->
+  <div class="screen active" id="screen-welcome">
+    <div class="welcome-hero">
+      <div class="eyebrow">Yayasan Ar-Rahmah Sulawesi</div>
+      <h2>Kenali <em>Bakat Sejati</em><br>Anda sebagai Pendidik</h2>
+      <p>Asesmen psikometrik berbasis weighted scoring, reverse scoring, dan bias detection untuk pemetaan talenta guru yang akurat dan reliabel.</p>
+      <div class="feature-pills">
+        <div class="fpill"><span class="fpill-dot" style="background:#3498db"></span>6 Dimensi Psikometrik</div>
+        <div class="fpill"><span class="fpill-dot" style="background:#e74c3c"></span>30 Pertanyaan Terbobot</div>
+        <div class="fpill"><span class="fpill-dot" style="background:#9b59b6"></span>Consistency Check</div>
+        <div class="fpill"><span class="fpill-dot" style="background:#f39c12"></span>Bias Detection</div>
+        <div class="fpill"><span class="fpill-dot" style="background:#16a085"></span>Archetype Profiling</div>
+        <div class="fpill"><span class="fpill-dot" style="background:#2ecc71"></span>Sinkron Google Sheets</div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="form-card-title">Data Diri Peserta</div>
+      <div class="form-grid">
+        <div class="fg fg-full">
+          <label>Nama Lengkap</label>
+          <input type="text" id="inp-name" placeholder="Masukkan nama lengkap">
+        </div>
+        <div class="fg">
+          <label>NIP / ID Guru</label>
+          <input type="text" id="inp-nip" placeholder="Opsional">
+        </div>
+        <div class="fg">
+          <label>Unit Sekolah</label>
+          <select id="inp-unit">
+            <option value="">-- Pilih Unit --</option>
+            <option>PAUD Ar-Rahmah</option>
+            <option>SDIT Ar-Rahmah</option>
+            <option>SMPIT Ar-Rahmah</option>
+            <option>SMAIT Ar-Rahmah</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Mata Pelajaran / Bidang</label>
+          <input type="text" id="inp-mapel" placeholder="cth: Matematika, Tahfidz">
+        </div>
+        <div class="fg">
+          <label>Masa Mengajar</label>
+          <select id="inp-masa">
+            <option value="">-- Pilih --</option>
+            <option>< 1 tahun</option>
+            <option>1–3 tahun</option>
+            <option>4–7 tahun</option>
+            <option>8–15 tahun</option>
+            <option>> 15 tahun</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Pendidikan Terakhir</label>
+          <select id="inp-edu">
+            <option value="">-- Pilih --</option>
+            <option>D3</option><option>S1</option><option>S2</option><option>S3</option>
+          </select>
+        </div>
+      </div>
+      <div id="alert-form" class="alert">⚠️ Mohon lengkapi nama lengkap dan unit sekolah.</div>
+      <div style="display:flex;justify-content:flex-end;margin-top:24px;">
+        <button class="btn-primary" onclick="startAssessment()">Mulai Asesmen →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN: QUESTIONS ══ -->
+  <div class="screen" id="screen-questions">
+    <div class="prog-wrap">
+      <div class="prog-top">
+        <div class="prog-section" id="prog-name">—</div>
+        <div class="prog-count" id="prog-count">—</div>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+
+    <div class="sect-hd" id="sect-hd">
+      <div class="sect-tag" id="sect-tag">DIMENSI 01</div>
+      <h3 id="sect-title">—</h3>
+      <p id="sect-desc">—</p>
+    </div>
+    <div class="q-wrap" id="q-container"></div>
+
+    <div id="alert-q" class="alert">⚠️ Harap jawab semua pertanyaan sebelum melanjutkan.</div>
+    <div class="btn-row">
+      <button class="btn-secondary" id="btn-prev" onclick="prevSection()">← Sebelumnya</button>
+      <button class="btn-primary" id="btn-next" onclick="nextSection()">Selanjutnya →</button>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN: ANALYZING ══ -->
+  <div class="screen" id="screen-analyzing">
+    <div class="analyzing-screen">
+      <div class="spinner"></div>
+      <h3>Menganalisis Profil Anda...</h3>
+      <p>Sistem psikometrik sedang memproses jawaban</p>
+      <div class="analyzing-steps">
+        <div class="a-step" id="astep-1"><span class="a-step-dot"></span>Menghitung weighted scores...</div>
+        <div class="a-step" id="astep-2"><span class="a-step-dot"></span>Consistency check...</div>
+        <div class="a-step" id="astep-3"><span class="a-step-dot"></span>Bias detection...</div>
+        <div class="a-step" id="astep-4"><span class="a-step-dot"></span>Generating archetype...</div>
+        <div class="a-step" id="astep-5"><span class="a-step-dot"></span>Menyusun laporan...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SCREEN: RESULT ══ -->
+  <div class="screen" id="screen-result">
+    <div class="result-hero">
+      <div class="eyebrow">Hasil Talent Mapping Psikometrik</div>
+      <h2>Profil Bakat</h2>
+      <div class="teacher-name" id="res-name">—</div>
+    </div>
+
+    <!-- Archetype Banner -->
+    <div class="archetype-banner">
+      <div class="arch-icon" id="arch-icon">🎯</div>
+      <div class="arch-info">
+        <div class="arch-label">Archetype Dominan</div>
+        <div class="arch-name" id="arch-name">—</div>
+        <div class="arch-desc" id="arch-desc">—</div>
+        <div class="arch-badges" id="arch-badges"></div>
+        <div id="bias-warning" class="bias-warning" style="display:none;">
+          ⚠️ Terdeteksi potensi social desirability bias — cenderung memilih jawaban yang terkesan baik. Hasil tetap valid namun perlu triangulasi dengan observasi langsung.
+        </div>
+      </div>
+    </div>
+
+    <!-- Talent Stack -->
+    <div class="stack-grid" id="stack-grid"></div>
+
+    <!-- Radar -->
+    <div class="radar-card">
+      <h4>🕸 Peta Radar 6 Dimensi</h4>
+      <canvas id="radarChart"></canvas>
+    </div>
+
+    <!-- All Traits -->
+    <div class="traits-card">
+      <h4>📊 Skor Lengkap Semua Dimensi</h4>
+      <div id="traits-list"></div>
+    </div>
+
+    <!-- Psychometric Info -->
+    <div class="psycho-card">
+      <h4>🔬 Indikator Psikometrik</h4>
+      <div class="psycho-grid" id="psycho-grid"></div>
+    </div>
+
+    <!-- Catatan -->
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px 22px;font-size:12px;color:var(--ink-60);line-height:1.7;margin-bottom:20px;">
+      <strong style="color:var(--ink);">Catatan Metodologi:</strong> Skor dihitung menggunakan weighted scoring dengan bobot per item (1.0–1.3), reverse scoring untuk item negatif, consistency check antar pasangan item logis, dan social desirability bias detection. Hasil bersifat indikatif dan disarankan dilengkapi dengan observasi langsung oleh atasan.
+    </div>
+
+    <!-- Submit -->
+    <div class="submit-card idle" id="submit-card">
+      <div class="sc-icon" id="submit-icon">☁️</div>
+      <div class="sc-body">
+        <h4 id="submit-title">Simpan Hasil ke Database Sekolah</h4>
+        <p id="submit-desc">Klik tombol di bawah untuk mengirim hasil asesmen ke Google Sheets. Data langsung masuk ke dashboard admin.</p>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button class="btn-primary" id="btn-submit" onclick="submitToSheets()">☁️ Kirim ke Database</button>
+      <button class="btn-gold" onclick="window.print()">🖨️ Cetak</button>
+      <button class="btn-secondary" onclick="resetApp()">↩ Asesmen Baru</button>
+    </div>
+  </div>
+
+</div><!-- /app -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  ⚙️  KONFIGURASI — GANTI URL SETELAH DEPLOY
+// ══════════════════════════════════════════════════════
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw0ka1s_AAHljahvJZfcskoeorg9tJtQDWvHeoXssL5RzAkYrjhmcJv5MBL8Ot-ENVTDQ/exec';
+
+
+// ══════════════════════════════════════════════════════
+//  PSYCHOMETRIC ENGINE v3
+// ══════════════════════════════════════════════════════
+
+const TRAITS = {
+  instructional: { label:'Instructional Excellence', icon:'📚', color:'#3498db' },
+  relational:    { label:'Relational & Mentoring',   icon:'❤️', color:'#e74c3c' },
+  leadership:    { label:'Leadership & Influence',   icon:'🏆', color:'#9b59b6' },
+  innovation:    { label:'Innovation & Adaptability',icon:'🚀', color:'#f39c12' },
+  strategic:     { label:'Strategic Thinking',       icon:'🧠', color:'#16a085' },
+  execution:     { label:'Execution & Reliability',  icon:'⚙️', color:'#2ecc71' }
+};
+
+const ARCHETYPE_ICONS = {
+  'Master Mentor':       '🌟',
+  'Strategic Leader':    '🏛️',
+  'Creative Educator':   '🎨',
+  'Operational Leader':  '⚡',
+  'Balanced Educator':   '🌿'
+};
+
+const ARCHETYPE_DESC = {
+  'Master Mentor':      'Kombinasi penguasaan pedagogi dan kepedulian mendalam terhadap siswa. Anda mengajar dengan hati sekaligus dengan teknik yang matang — aset terbesar di lini depan kelas.',
+  'Strategic Leader':   'Pemikir visioner yang mampu menggerakkan organisasi. Gabungan kepemimpinan dan perencanaan strategis menempatkan Anda ideal untuk peran manajerial di sekolah.',
+  'Creative Educator':  'Inovator yang menghadirkan pembelajaran segar dan relevan. Kemampuan beradaptasi dan kreativitas Anda menjadi katalis perubahan metode di sekolah.',
+  'Operational Leader': 'Pemimpin yang berorientasi hasil. Disiplin eksekusi Anda memastikan program sekolah berjalan tepat waktu dan konsisten — tulang punggung organisasi.',
+  'Balanced Educator':  'Profil seimbang dengan potensi merata di berbagai dimensi. Fleksibilitas ini membuat Anda mampu mengisi berbagai peran sesuai kebutuhan sekolah.'
+};
+
+const ARCHETYPE_RECOS = {
+  'Master Mentor':      ['Guru Penggerak / Guru Senior di kelas inti','Wali Kelas dengan pembimbingan holistik','Mentor guru baru dalam program onboarding'],
+  'Strategic Leader':   ['Wakil Kepala Sekolah Bidang Kurikulum','Koordinator Program Unggulan / Akreditasi','Tim Pengembang Strategi Lembaga'],
+  'Creative Educator':  ['Koordinator EdTech & Inovasi Pembelajaran','Pengembang konten multimedia pendidikan','Perwakilan lomba inovasi guru'],
+  'Operational Leader': ['Koordinator Ujian & Penilaian Sekolah','Wakil Kepala Bidang Administrasi','Tim Penjaminan Mutu Internal (TPMPS)'],
+  'Balanced Educator':  ['Fleksibel untuk berbagai peran sesuai kebutuhan unit','Cocok sebagai koordinator lintas bidang','Kandidat pengembangan karier multi-jalur']
+};
+
+const QUESTIONS = [
+  // INSTRUCTIONAL
+  { id:'i1', trait:'instructional', weight:1.2, reverse:false, text:'Saya mampu menjelaskan konsep sulit dengan cara yang mudah dipahami siswa.' },
+  { id:'i2', trait:'instructional', weight:1.1, reverse:false, text:'Dalam 3 bulan terakhir saya mencoba strategi pembelajaran baru.' },
+  { id:'i3', trait:'instructional', weight:1.0, reverse:true,  text:'Saya sering kesulitan membuat alur pembelajaran yang jelas dan terstruktur.' },
+  { id:'i4', trait:'instructional', weight:1.3, reverse:false, text:'Saya merasa berenergi dan bersemangat setelah sesi mengajar selesai.' },
+  { id:'i5', trait:'instructional', weight:1.0, reverse:false, text:'Saya cepat memahami dan mengadaptasi metode pembelajaran baru.' },
+  // RELATIONAL
+  { id:'r1', trait:'relational', weight:1.3, reverse:false, text:'Siswa sering merasa nyaman dan terbuka untuk bercerita kepada saya.' },
+  { id:'r2', trait:'relational', weight:1.2, reverse:false, text:'Saya menikmati proses membimbing siswa secara personal dan mendalam.' },
+  { id:'r3', trait:'relational', weight:1.0, reverse:true,  text:'Saya lebih nyaman menjaga jarak emosional dengan siswa.' },
+  { id:'r4', trait:'relational', weight:1.1, reverse:false, text:'Saya sering membantu rekan kerja dalam masalah hubungan interpersonal.' },
+  { id:'r5', trait:'relational', weight:1.2, reverse:false, text:'Saya merasa sangat puas melihat perkembangan karakter dan akhlak siswa.' },
+  // LEADERSHIP
+  { id:'l1', trait:'leadership', weight:1.2, reverse:false, text:'Saya nyaman mengambil keputusan penting di tengah ketidakpastian.' },
+  { id:'l2', trait:'leadership', weight:1.2, reverse:false, text:'Saya sering dipercaya untuk memimpin program atau kegiatan besar.' },
+  { id:'l3', trait:'leadership', weight:1.0, reverse:true,  text:'Saya cenderung menghindari tanggung jawab kepemimpinan yang besar.' },
+  { id:'l4', trait:'leadership', weight:1.3, reverse:false, text:'Saya mampu memotivasi orang lain untuk bergerak menuju tujuan bersama.' },
+  { id:'l5', trait:'leadership', weight:1.2, reverse:false, text:'Saya merasa berenergi dan hidup saat sedang memimpin sebuah tim.' },
+  // INNOVATION
+  { id:'n1', trait:'innovation', weight:1.2, reverse:false, text:'Saya sering mencoba pendekatan dan cara baru dalam pekerjaan.' },
+  { id:'n2', trait:'innovation', weight:1.1, reverse:false, text:'Saya mudah beradaptasi dan tidak terganggu oleh perubahan sistem.' },
+  { id:'n3', trait:'innovation', weight:1.0, reverse:true,  text:'Saya merasa kurang nyaman ketika ada perubahan sistem atau kebijakan baru.' },
+  { id:'n4', trait:'innovation', weight:1.3, reverse:false, text:'Saya antusias menggunakan teknologi dan AI dalam kegiatan pembelajaran.' },
+  { id:'n5', trait:'innovation', weight:1.1, reverse:false, text:'Saya menikmati proses eksperimen, eksplorasi ide, dan penemuan cara baru.' },
+  // STRATEGIC
+  { id:'s1', trait:'strategic', weight:1.2, reverse:false, text:'Saya terbiasa melihat gambaran besar sebelum memulai sebuah tindakan.' },
+  { id:'s2', trait:'strategic', weight:1.2, reverse:false, text:'Saya mampu merancang dan memikirkan solusi yang berdampak jangka panjang.' },
+  { id:'s3', trait:'strategic', weight:1.0, reverse:true,  text:'Saya lebih fokus pada tugas-tugas kecil dan kurang memikirkan arah besar organisasi.' },
+  { id:'s4', trait:'strategic', weight:1.2, reverse:false, text:'Saya menikmati proses menyusun sistem, program, dan perencanaan terstruktur.' },
+  { id:'s5', trait:'strategic', weight:1.1, reverse:false, text:'Saya sering memikirkan inisiatif perbaikan jangka panjang untuk sekolah.' },
+  // EXECUTION
+  { id:'e1', trait:'execution', weight:1.3, reverse:false, text:'Saya konsisten menyelesaikan semua tugas dan kewajiban tepat waktu.' },
+  { id:'e2', trait:'execution', weight:1.1, reverse:false, text:'Saya memiliki standar kerja yang tinggi dan tidak mudah puas dengan hasil biasa.' },
+  { id:'e3', trait:'execution', weight:1.0, reverse:true,  text:'Saya sering menunda pekerjaan penting hingga mendekati batas waktu.' },
+  { id:'e4', trait:'execution', weight:1.2, reverse:false, text:'Saya mampu menjaga konsistensi dan kualitas kerja bahkan dalam tekanan tinggi.' },
+  { id:'e5', trait:'execution', weight:1.1, reverse:false, text:'Saya merasa puas dan lega ketika target atau tujuan berhasil tercapai.' }
+];
+
+// 6 seksi: 1 trait per seksi, 5 soal
+const SECTIONS_DEF = [
+  { trait:'instructional', tag:'DIMENSI 01', title:'Instructional Excellence', desc:'Kemampuan Anda merancang dan menyampaikan pembelajaran yang efektif, inovatif, dan bermakna bagi siswa.' },
+  { trait:'relational',    tag:'DIMENSI 02', title:'Relational & Mentoring',   desc:'Kualitas hubungan interpersonal, empati, dan kemampuan membimbing siswa serta rekan secara personal.' },
+  { trait:'leadership',    tag:'DIMENSI 03', title:'Leadership & Influence',   desc:'Kapasitas Anda mengambil keputusan, memimpin tim, dan menggerakkan orang menuju tujuan bersama.' },
+  { trait:'innovation',    tag:'DIMENSI 04', title:'Innovation & Adaptability',desc:'Kecenderungan Anda bereksperimen, mengadopsi teknologi baru, dan beradaptasi terhadap perubahan.' },
+  { trait:'strategic',     tag:'DIMENSI 05', title:'Strategic Thinking',       desc:'Kemampuan berpikir jangka panjang, menyusun sistem, dan melihat gambaran besar organisasi.' },
+  { trait:'execution',     tag:'DIMENSI 06', title:'Execution & Reliability',  desc:'Konsistensi, kedisiplinan, dan kemampuan Anda menyelesaikan tugas dengan standar tinggi secara tepat waktu.' }
+];
+
+
+// ══════════════════════════════════════════════════════
+//  PSYCHOMETRIC FUNCTIONS
+// ══════════════════════════════════════════════════════
+
+function reverseLikert(v){ return 6 - v; }
+
+function computeScores(answers){
+  const scores = {};
+  Object.keys(TRAITS).forEach(tk => {
+    const qs = QUESTIONS.filter(q => q.trait === tk);
+    let raw = 0, max = 0;
+    qs.forEach(q => {
+      let v = parseInt(answers[q.id] || 0);
+      if (q.reverse) v = reverseLikert(v);
+      raw += v * q.weight;
+      max += 5 * q.weight;
+    });
+    scores[tk] = { raw, normalized: Math.round((raw / max) * 100) };
+  });
+  return scores;
+}
+
+function checkConsistency(answers){
+  let c = 100;
+  const pairs = [
+    ['i1','i3'], ['r1','r3'], ['l1','l3'], ['n2','n3'], ['s1','s3'], ['e1','e3']
+  ];
+  pairs.forEach(([pos, neg]) => {
+    if (parseInt(answers[pos]||0) >= 4 && parseInt(answers[neg]||0) >= 4) c -= 16;
+  });
+  return Math.max(0, c);
+}
+
+function detectBias(answers){
+  const vals = Object.values(answers).map(v => parseInt(v));
+  const high = vals.filter(v => v >= 5).length;
+  return (high / vals.length) > 0.78;
+}
+
+function talentStack(scores){
+  return Object.entries(scores)
+    .sort((a,b) => b[1].normalized - a[1].normalized)
+    .slice(0,3);
+}
+
+function determineArchetype(stack){
+  const p = stack[0][0], s = stack[1][0];
+  if (p==='instructional' && s==='relational') return 'Master Mentor';
+  if (p==='leadership'    && s==='strategic')  return 'Strategic Leader';
+  if (p==='innovation'    && s==='instructional') return 'Creative Educator';
+  if (p==='execution'     && s==='leadership') return 'Operational Leader';
+  return 'Balanced Educator';
+}
+
+function getReliability(consistency, bias){
+  let s = consistency;
+  if (bias) s -= 15;
+  if (s >= 85) return { label:'High Reliability', cls:'reliability-high' };
+  if (s >= 70) return { label:'Moderate Reliability', cls:'reliability-mid' };
+  return { label:'Low Reliability', cls:'reliability-low' };
+}
+
+function interpretScore(n){
+  if (n >= 85) return { label:'Exceptional', color:'#2ECC71' };
+  if (n >= 70) return { label:'Strong',      color:'#3498DB' };
+  if (n >= 55) return { label:'Moderate',    color:'#F39C12' };
+  return               { label:'Needs Dev',  color:'#E74C3C' };
+}
+
+function runAnalysis(answers){
+  const scores      = computeScores(answers);
+  const consistency = checkConsistency(answers);
+  const bias        = detectBias(answers);
+  const stack       = talentStack(scores);
+  const archetype   = determineArchetype(stack);
+  const reliability = getReliability(consistency, bias);
+  return { scores, consistency, bias, stack, archetype, reliability };
+}
+
+
+// ══════════════════════════════════════════════════════
+//  APP STATE
+// ══════════════════════════════════════════════════════
+
+let state = { profile:{}, answers:{}, currentSection:0, result:null, submitted:false };
+
+
+// ══════════════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════════════
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+function startAssessment(){
+  const name = document.getElementById('inp-name').value.trim();
+  const unit = document.getElementById('inp-unit').value;
+  if (!name || !unit) {
+    document.getElementById('alert-form').classList.add('show'); return;
+  }
+  document.getElementById('alert-form').classList.remove('show');
+  state.profile = {
+    name, unit,
+    nip:   document.getElementById('inp-nip').value,
+    mapel: document.getElementById('inp-mapel').value,
+    masa:  document.getElementById('inp-masa').value,
+    edu:   document.getElementById('inp-edu').value,
+    date:  new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})
+  };
+  state.currentSection = 0;
+  state.answers = {};
+  renderSection();
+  showScreen('screen-questions');
+}
+
+function renderSection(){
+  const def = SECTIONS_DEF[state.currentSection];
+  const total = SECTIONS_DEF.length;
+  const pct = ((state.currentSection + 1) / total * 100).toFixed(0);
+
+  document.getElementById('prog-name').textContent  = def.title;
+  document.getElementById('prog-count').textContent = `Bagian ${state.currentSection+1} dari ${total}`;
+  document.getElementById('prog-fill').style.width  = pct + '%';
+  document.getElementById('sect-tag').textContent   = def.tag;
+  document.getElementById('sect-title').textContent = def.title;
+  document.getElementById('sect-desc').textContent  = def.desc;
+
+  document.getElementById('btn-prev').style.visibility = state.currentSection === 0 ? 'hidden' : 'visible';
+  document.getElementById('btn-next').textContent = state.currentSection === total-1 ? 'Selesai & Lihat Hasil ✨' : 'Selanjutnya →';
+
+  const qs = QUESTIONS.filter(q => q.trait === def.trait);
+  const container = document.getElementById('q-container');
+  container.innerHTML = '';
+
+  qs.forEach((q, idx) => {
+    const saved = state.answers[q.id] || null;
+    let opts = '';
+    for (let v=1; v<=5; v++) {
+      opts += `<div class="lo">
+        <input type="radio" name="${q.id}" id="${q.id}_${v}" value="${v}" ${saved==v?'checked':''}>
+        <label for="${q.id}_${v}">${v}</label>
+      </div>`;
+    }
+    const reverseBadge = q.reverse ? `<span class="q-reverse-badge">pernyataan negatif</span>` : '';
+    container.innerHTML += `<div class="q-item">
+      <div class="q-num">PERTANYAAN ${idx+1}</div>
+      <div class="q-text">${q.text}${reverseBadge}</div>
+      <div class="likert">
+        <div class="likert-labels"><span>Sangat Tidak Setuju</span><span>Sangat Setuju</span></div>
+        <div class="likert-opts">${opts}</div>
+      </div>
+    </div>`;
+  });
+  document.getElementById('alert-q').classList.remove('show');
+}
+
+function collectAnswers(){
+  const def = SECTIONS_DEF[state.currentSection];
+  const qs  = QUESTIONS.filter(q => q.trait === def.trait);
+  for (const q of qs) {
+    const checked = document.querySelector(`input[name="${q.id}"]:checked`);
+    if (!checked) return false;
+    state.answers[q.id] = checked.value;
+  }
+  return true;
+}
+
+function nextSection(){
+  if (!collectAnswers()) {
+    document.getElementById('alert-q').classList.add('show'); return;
+  }
+  if (state.currentSection < SECTIONS_DEF.length - 1) {
+    state.currentSection++;
+    renderSection();
+  } else {
+    runAnalyzing();
+  }
+}
+
+function prevSection(){
+  collectAnswers();
+  if (state.currentSection > 0) {
+    state.currentSection--;
+    renderSection();
+  }
+}
+
+function runAnalyzing(){
+  showScreen('screen-analyzing');
+  const steps = [1,2,3,4,5];
+  steps.forEach((s, i) => {
+    setTimeout(() => {
+      document.getElementById('astep-'+s).classList.add('active');
+    }, i * 380);
+  });
+  setTimeout(() => {
+    state.result = runAnalysis(state.answers);
+    renderResult();
+    showScreen('screen-result');
+  }, 2200);
+}
+
+
+// ══════════════════════════════════════════════════════
+//  RENDER RESULT
+// ══════════════════════════════════════════════════════
+
+function renderResult(){
+  const R = state.result;
+  const p = state.profile;
+
+  document.getElementById('res-name').textContent = p.name + (p.unit ? ` · ${p.unit}` : '');
+
+  // Archetype
+  const icon = ARCHETYPE_ICONS[R.archetype] || '🎯';
+  const desc = ARCHETYPE_DESC[R.archetype]  || '';
+  document.getElementById('arch-icon').textContent = icon;
+  document.getElementById('arch-name').textContent = R.archetype;
+  document.getElementById('arch-desc').textContent = desc;
+
+  const badgesEl = document.getElementById('arch-badges');
+  badgesEl.innerHTML = `
+    <span class="arch-badge ${R.reliability.cls}">${R.reliability.label}</span>
+    <span class="arch-badge">Consistency ${R.consistency}%</span>
+    <span class="arch-badge">30 Item Terbobot</span>
+  `;
+
+  if (R.bias) document.getElementById('bias-warning').style.display = 'flex';
+
+  // Talent Stack
+  const sg = document.getElementById('stack-grid');
+  sg.innerHTML = '';
+  const rankLabels = ['Primary Talent','Secondary Talent','Supporting Talent'];
+  R.stack.forEach(([ tk, sc ], i) => {
+    const t = TRAITS[tk];
+    const interp = interpretScore(sc.normalized);
+    const card = document.createElement('div');
+    card.className = 'stack-card';
+    card.style.cssText += `--accent:${t.color}`;
+    card.innerHTML = `
+      <style>.stack-card:nth-child(${i+1})::before{background:${t.color};}</style>
+      <div class="stack-rank">${rankLabels[i]}</div>
+      <div class="stack-icon">${t.icon}</div>
+      <div class="stack-trait">${t.label}</div>
+      <div class="stack-score-row">
+        <div class="stack-bar"><div class="stack-bar-fill" style="background:${t.color};width:0%" data-w="${sc.normalized}"></div></div>
+        <div class="stack-pct" style="color:${t.color}">${sc.normalized}</div>
+      </div>
+      <div class="stack-interp" style="color:${interp.color}">${interp.label}</div>
+    `;
+    sg.appendChild(card);
+  });
+
+  // Animate bars
+  setTimeout(() => {
+    document.querySelectorAll('.stack-bar-fill').forEach(el => {
+      el.style.width = el.dataset.w + '%';
+    });
+    document.querySelectorAll('.tr-bar-fill').forEach(el => {
+      el.style.width = el.dataset.w + '%';
+    });
+  }, 300);
+
+  // Radar
+  renderRadar(R.scores);
+
+  // All Traits
+  const tl = document.getElementById('traits-list');
+  tl.innerHTML = '';
+  Object.entries(R.scores)
+    .sort((a,b) => b[1].normalized - a[1].normalized)
+    .forEach(([tk, sc]) => {
+      const t = TRAITS[tk];
+      const interp = interpretScore(sc.normalized);
+      tl.innerHTML += `<div class="trait-row">
+        <div class="tr-icon">${t.icon}</div>
+        <div class="tr-label">${t.label}</div>
+        <div class="tr-bar-track"><div class="tr-bar-fill" style="background:${t.color};width:0%" data-w="${sc.normalized}"></div></div>
+        <div class="tr-score" style="color:${t.color}">${sc.normalized}</div>
+        <div class="tr-interp" style="color:${interp.color}">${interp.label}</div>
+      </div>`;
+    });
+  setTimeout(() => {
+    document.querySelectorAll('.tr-bar-fill').forEach(el => { el.style.width = el.dataset.w + '%'; });
+  }, 300);
+
+  // Psychometric info
+  const pg = document.getElementById('psycho-grid');
+  pg.innerHTML = `
+    <div class="psycho-item">
+      <div class="pi-label">Consistency Score</div>
+      <div class="pi-val" style="color:${R.consistency>=85?'#2ECC71':R.consistency>=70?'#F39C12':'#E74C3C'}">${R.consistency}%</div>
+      <div class="pi-sub">${R.consistency>=85?'Jawaban sangat konsisten':R.consistency>=70?'Konsistensi cukup':'Konsistensi rendah'}</div>
+    </div>
+    <div class="psycho-item">
+      <div class="pi-label">Bias Detection</div>
+      <div class="pi-val" style="color:${R.bias?'#E74C3C':'#2ECC71'}">${R.bias?'Terdeteksi':'Tidak Terdeteksi'}</div>
+      <div class="pi-sub">Social desirability bias</div>
+    </div>
+    <div class="psycho-item">
+      <div class="pi-label">Total Item</div>
+      <div class="pi-val">30</div>
+      <div class="pi-sub">6 dimensi × 5 pertanyaan</div>
+    </div>
+    <div class="psycho-item">
+      <div class="pi-label">Reliability Level</div>
+      <div class="pi-val" style="font-size:15px;margin-top:4px;">${R.reliability.label}</div>
+      <div class="pi-sub">Berdasarkan consistency + bias</div>
+    </div>
+  `;
+
+  // Reset submit state
+  state.submitted = false;
+  setSubmitCard('idle','☁️','Simpan Hasil ke Database Sekolah',
+    'Klik tombol di bawah untuk mengirim hasil asesmen ke Google Sheets. Data langsung masuk ke dashboard admin.');
+  const btn = document.getElementById('btn-submit');
+  btn.disabled = false;
+  btn.textContent = '☁️ Kirim ke Database';
+  btn.style.background = '';
+}
+
+function renderRadar(scores){
+  const ex = Chart.getChart('radarChart');
+  if (ex) ex.destroy();
+  const labels = Object.values(TRAITS).map(t => t.label.replace(' & ','\n& ').replace(' & ','\n& '));
+  const data   = Object.keys(TRAITS).map(k => scores[k].normalized);
+  new Chart(document.getElementById('radarChart').getContext('2d'), {
+    type:'radar',
+    data:{
+      labels: Object.values(TRAITS).map(t => t.label),
+      datasets:[{
+        label:'Profil Bakat',
+        data,
+        backgroundColor:'rgba(0,168,232,.12)',
+        borderColor:'#00A8E8',
+        borderWidth:2.5,
+        pointBackgroundColor: Object.values(TRAITS).map(t => t.color),
+        pointRadius:5, pointHoverRadius:7
+      }]
+    },
+    options:{
+      responsive:true,
+      scales:{ r:{
+        min:0, max:100,
+        ticks:{ stepSize:20, color:'#888', backdropColor:'transparent', font:{size:9} },
+        grid:{ color:'rgba(0,0,0,.07)' },
+        pointLabels:{ font:{size:11,family:'DM Sans'}, color:'#1A1610' }
+      }},
+      plugins:{ legend:{display:false} }
+    }
+  });
+}
+
+
+// ══════════════════════════════════════════════════════
+//  RESET
+// ══════════════════════════════════════════════════════
+
+function resetApp(){
+  state = { profile:{}, answers:{}, currentSection:0, result:null, submitted:false };
+  ['inp-name','inp-nip','inp-mapel'].forEach(id => document.getElementById(id).value='');
+  ['inp-unit','inp-masa','inp-edu'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('bias-warning').style.display='none';
+  showScreen('screen-welcome');
+}
+
+
+// ══════════════════════════════════════════════════════
+//  SUBMIT KE GOOGLE SHEETS
+// ══════════════════════════════════════════════════════
+
+async function submitToSheets(){
+  if (state.submitted) { showToast('Data sudah pernah dikirim','info'); return; }
+
+  if (!SCRIPT_URL || SCRIPT_URL.includes('GANTI_DENGAN')) {
+    showToast('⚠️ URL belum dikonfigurasi. Hubungi admin.','error'); return;
+  }
+
+  const btn = document.getElementById('btn-submit');
+  btn.disabled = true;
+  btn.textContent = '⏳ Mengirim...';
+  setSubmitCard('sending','📡','Mengirim data...','Mohon tunggu, data sedang dikirim ke Google Sheets...');
+
+  const R = state.result;
+  const p = state.profile;
+
+  const payload = {
+    action: 'addRow',
+    data: {
+      name:  p.name, nip: p.nip||'', unit: p.unit,
+      mapel: p.mapel||'', masa: p.masa||'', edu: p.edu||'',
+      // Archetype & reliability
+      talentType:  R.archetype,
+      scoreAvg:    Math.round(Object.values(R.scores).reduce((s,v)=>s+v.normalized,0)/6),
+      // 6 dimensi scores
+      score_kekuatan:    R.scores.instructional.normalized,
+      score_gaya:        R.scores.relational.normalized,
+      score_minat:       R.scores.leadership.normalized,
+      score_kecerdasan:  R.scores.innovation.normalized,
+      score_karakter:    R.scores.strategic.normalized,
+      score_execution:   R.scores.execution.normalized,
+      // Psychometric indicators
+      consistency: R.consistency,
+      bias:        R.bias ? 'Ya' : 'Tidak',
+      reliability: R.reliability.label,
+      // Primary stack
+      primary_trait:   R.stack[0][0],
+      primary_score:   R.stack[0][1].normalized,
+      secondary_trait: R.stack[1][0],
+      secondary_score: R.stack[1][1].normalized,
+      date: p.date
+    }
+  };
+
+  try {
+    const res  = await fetch(SCRIPT_URL, {
+      method:'POST', mode:'cors',
+      headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+
+    state.submitted = true;
+    btn.textContent = '✓ Data Terkirim';
+    btn.style.background = 'linear-gradient(135deg,#27AE60,#1A7A42)';
+    setSubmitCard('ok','✅','Data berhasil disimpan!',
+      `Hasil asesmen ${p.name} telah masuk ke database sekolah (ID: ${data.id||'—'}). Admin dapat melihat data Anda di dashboard Talent Mapping.`);
+    showToast('Data berhasil dikirim ke Google Sheets ✓','success');
+  } catch(err){
+    btn.disabled = false;
+    btn.textContent = '↩ Coba Lagi';
+    setSubmitCard('err','⚠️','Pengiriman gagal',
+      `Error: ${err.message}. Pastikan koneksi internet aktif. Hubungi admin jika masalah berlanjut.`);
+    showToast('Gagal mengirim: '+err.message,'error');
+  }
+}
+
+function setSubmitCard(type, icon, title, desc){
+  document.getElementById('submit-card').className = 'submit-card '+type;
+  document.getElementById('submit-icon').textContent  = icon;
+  document.getElementById('submit-title').textContent = title;
+  document.getElementById('submit-desc').textContent  = desc;
+}
+
+
+// ══════════════════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════════════════
+
+let _tt;
+function showToast(msg, type='info'){
+  const icons = { success:'✅', error:'⚠️', info:'ℹ️' };
+  const el = document.getElementById('toast');
+  el.textContent = icons[type]+' '+msg;
+  el.className = 'toast show';
+  clearTimeout(_tt);
+  _tt = setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+
+// ══════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════
+
+window.addEventListener('DOMContentLoaded', () => {
+  const ok = SCRIPT_URL && !SCRIPT_URL.includes('GANTI_DENGAN');
+  document.getElementById('conn-dot').className  = 'conn-dot ' + (ok ? 'ok' : 'no');
+  document.getElementById('conn-label').textContent = ok ? 'Terhubung ke Sheets' : 'Belum terhubung';
+});
+</script>
+</body>
+</html>
