@@ -992,54 +992,48 @@ function resetApp(){
 //  SUBMIT KE GOOGLE SHEETS
 // ══════════════════════════════════════════════════════
 
-async function submitToSheets(){
-  if (state.submitted) { showToast('Data sudah pernah dikirim','info'); return; }
+const URL_CONFIGURED = SCRIPT_URL && !SCRIPT_URL.includes('GANTI_DENGAN');
 
-  if (!SCRIPT_URL || SCRIPT_URL.includes('GANTI_DENGAN')) {
-    showToast('⚠️ URL belum dikonfigurasi. Hubungi admin.','error'); return;
-  }
-
-  const btn = document.getElementById('btn-submit');
-  btn.disabled = true;
-  btn.textContent = '⏳ Mengirim...';
-  setSubmitCard('sending','📡','Mengirim data...','Mohon tunggu, data sedang dikirim ke Google Sheets...');
-
-  const R = state.result;
-  const p = state.profile;
-
-  const payload = {
+function buildPayload(){
+  const R = state.result, p = state.profile;
+  return {
     action: 'addRow',
     data: {
       name:  p.name, nip: p.nip||'', unit: p.unit,
       mapel: p.mapel||'', masa: p.masa||'', edu: p.edu||'',
-      // Archetype & reliability
-      talentType:  R.archetype,
-      scoreAvg:    Math.round(Object.values(R.scores).reduce((s,v)=>s+v.normalized,0)/6),
-      // 6 dimensi scores
+      talentType:        R.archetype,
+      scoreAvg:          Math.round(Object.values(R.scores).reduce((s,v)=>s+v.normalized,0)/6),
       score_kekuatan:    R.scores.instructional.normalized,
       score_gaya:        R.scores.relational.normalized,
       score_minat:       R.scores.leadership.normalized,
       score_kecerdasan:  R.scores.innovation.normalized,
       score_karakter:    R.scores.strategic.normalized,
       score_execution:   R.scores.execution.normalized,
-      // Psychometric indicators
-      consistency: R.consistency,
-      bias:        R.bias ? 'Ya' : 'Tidak',
-      reliability: R.reliability.label,
-      // Primary stack
-      primary_trait:   R.stack[0][0],
-      primary_score:   R.stack[0][1].normalized,
-      secondary_trait: R.stack[1][0],
-      secondary_score: R.stack[1][1].normalized,
+      consistency:       R.consistency,
+      bias:              R.bias ? 'Ya' : 'Tidak',
+      reliability:       R.reliability.label,
+      primary_trait:     R.stack[0][0],
+      primary_score:     R.stack[0][1].normalized,
+      secondary_trait:   R.stack[1][0],
+      secondary_score:   R.stack[1][1].normalized,
       date: p.date
     }
   };
+}
+
+async function submitToSheets(){
+  if (state.submitted) { showToast('Data sudah pernah dikirim','info'); return; }
+
+  const btn = document.getElementById('btn-submit');
+  btn.disabled = true;
+  btn.textContent = '⏳ Mengirim...';
+  setSubmitCard('sending','📡','Mengirim data ke Google Sheets...','Mohon tunggu sebentar...');
 
   try {
     const res  = await fetch(SCRIPT_URL, {
       method:'POST', mode:'cors',
       headers:{ 'Content-Type':'application/json' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(buildPayload())
     });
     const data = await res.json();
     if (data.error) throw new Error(data.error);
@@ -1048,15 +1042,54 @@ async function submitToSheets(){
     btn.textContent = '✓ Data Terkirim';
     btn.style.background = 'linear-gradient(135deg,#27AE60,#1A7A42)';
     setSubmitCard('ok','✅','Data berhasil disimpan!',
-      `Hasil asesmen ${p.name} telah masuk ke database sekolah (ID: ${data.id||'—'}). Admin dapat melihat data Anda di dashboard Talent Mapping.`);
-    showToast('Data berhasil dikirim ke Google Sheets ✓','success');
+      `Hasil asesmen ${state.profile.name} telah masuk ke database sekolah (ID: ${data.id||'—'}). Admin dapat melihat data Anda di dashboard Talent Mapping.`);
+    showToast('Berhasil dikirim ke Google Sheets ✓','success');
+
   } catch(err){
     btn.disabled = false;
     btn.textContent = '↩ Coba Lagi';
+
+    // Tentukan pesan error yang lebih manusiawi
+    let errMsg = err.message;
+    let errHint = 'Pastikan koneksi internet aktif, lalu coba lagi.';
+    if (err.message.includes('fetch') || err.message.includes('network') || err.message.toLowerCase().includes('failed')) {
+      errMsg = 'Tidak dapat terhubung ke server.';
+      errHint = 'Periksa koneksi internet Anda. Jika masalah berlanjut, gunakan tombol <strong>Simpan ke File</strong> di bawah dan serahkan file ke admin.';
+    }
+
     setSubmitCard('err','⚠️','Pengiriman gagal',
-      `Error: ${err.message}. Pastikan koneksi internet aktif. Hubungi admin jika masalah berlanjut.`);
-    showToast('Gagal mengirim: '+err.message,'error');
+      `${errMsg} ${errHint}`);
+    document.getElementById('submit-desc').innerHTML =
+      `${errMsg} ${errHint}`;
+
+    // Tampilkan tombol fallback download JSON
+    showFallbackDownload();
+    showToast('Gagal mengirim — gunakan Simpan ke File sebagai alternatif','error');
   }
+}
+
+function showFallbackDownload(){
+  if (document.getElementById('btn-fallback')) return; // sudah ada
+  const btn = document.createElement('button');
+  btn.id = 'btn-fallback';
+  btn.className = 'btn-gold';
+  btn.style.marginTop = '10px';
+  btn.innerHTML = '💾 Simpan ke File';
+  btn.onclick = downloadResultJSON;
+  document.getElementById('submit-card').appendChild(btn);
+}
+
+function downloadResultJSON(){
+  const payload = buildPayload().data;
+  const json    = JSON.stringify(payload, null, 2);
+  const blob    = new Blob([json], { type:'application/json' });
+  const url     = URL.createObjectURL(blob);
+  const a       = document.createElement('a');
+  a.href        = url;
+  a.download    = `talent-${state.profile.name.replace(/\s+/g,'-')}-${Date.now()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('File JSON berhasil diunduh — serahkan ke admin','success');
 }
 
 function setSubmitCard(type, icon, title, desc){
